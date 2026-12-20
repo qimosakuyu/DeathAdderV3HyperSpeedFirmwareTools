@@ -1,0 +1,16 @@
+{
+  "model": "炼狱蝰蛇 V3 极速版 (00C5/00C4)",
+  "stock_base": "v1.10.01_r1",
+  "sensor": "Focus X 26K (0x7F 分页 SPI)",
+  "verification": "Unicorn 11/11 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
+  "files": {
+    "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe": {
+      "size_bytes": 4487406,
+      "sha256": "9e7b4123a94b596800e31c593d93f3007391a6708e0035a4494ff27d881ec8df"
+    },
+    "DeathAdderV3HyperSpeed_00C500C4_Rollback_v1.10.01.exe": {
+      "size_bytes": 4487291,
+      "sha256": "c417eb0fd89dc331acfa3a94b989c3f3f1211a37b8f318499254a6ef2fd3842c"
+    }
+  }
+}
