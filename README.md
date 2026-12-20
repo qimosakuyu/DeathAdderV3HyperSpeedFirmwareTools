@@ -24,3 +24,5 @@
 - **波纹控制 / Ripple Control**: 只有你用超高 DPI 光标自己发颤时才需要开；平时用 400/800/1600/3200 DPI 的玩家务必关掉，关了才是最纯粹无延迟的原始手感。
 
 详细开/关效果、专业术语说明、大白话解读及中英刷写/回滚步骤，请直接查看 [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md)。
+
+> **RazerConfig v1.0.7 能力同步（DeathAdder V3 HyperSpeed (00C4/00C5) · DEV_SPI_FOCUSX26K）**：已解锁 防休眠 (00:40 bit 7) + Focus X 26K 原生双寄存器帧率档 (07:42 + 06:62: {0x29, 0x20} 高帧率 vs {0x53, 0x10} 标准省电)；移动同步使用原厂 0B:10/0B:90 命令。已挂钩 M0..M3 模式表尾部重放并内置 SPI_BUSY_FLAG 并发锁；休眠唤醒后是否保持需真机复测。（全部结论基于离线反汇编与仿真，未做真机实测。）
