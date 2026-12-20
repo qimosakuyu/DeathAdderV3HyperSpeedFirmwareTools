@@ -9,31 +9,26 @@
 - **配套仓库 / Companion Repo**: https://github.com/qimosakuyu/RazerConfig
 - **开源协议 / License**: 自定义非商用与实质二次开发协议（可自用/改 UI/优化底层，严禁商用与原样搬运换皮，详见 LICENSE） / Non-Commercial & Substantive Derivative License (see LICENSE)
 
-## 2. 功能详解（开/关对比 + 专业术语 + 大白话 + English）
+## 2. 功能详解（真实寄存器 + 全部档位 + 大白话手感 / Detailed Features）
 
-### 2.1 0B:86 实时 SPI 寄存器通道 / 0B:86 Livehook SPI Bridge
+### 2.1 本仓库实际固件能力与 Focus X 26K 安全隔离（炼狱蝰蛇 V3 极速版 · 00C4/00C5 · Focus X 26K · v1.10.00_r1）
+- **实际能力**: 通过 `0B:86` 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换自动重放，配合 RazerConfig 的 `DEV_SPI_FOCUSX26K` 安全白名单，精确开放 Focus X 26K（PAW3395 系）原生验证过的 **2 项底层传感器高级功能**：**Focus X 26K 传感器扫描帧率 2 档**（`07:42` + `06:62`）与**禁用传感器休眠**（`00:40` bit7）。
+- **重要边界说明（为什么没有 Motion Sync 和直线修正）**: Focus X 26K 与 PAW3950/PAW3399 寄存器映射不同，RazerConfig 通过 `DEV_SPI_FOCUSX26K` **主动屏蔽**了未验证的 `0D:48`（Motion Sync）、`00:56`（直线修正）、`0C:4D`（落地响应）、`06:6B`（静止死区）、`0D:4F`（高 DPI 平滑）与 `05:44`（动态降频），防止误写导致传感器异常。
+- **大白话解释（断电边界）**: 改好的设置缓存在鼠标内存（RAM，最多 16 槽）里，切换 DPI 和回报率都不会掉；但无线鼠标彻底关电源开关或没电重启后会恢复原厂默认，重开 RazerConfig 点一下配置档即可一键写回。
+- **English**: Adds a `0B:86` live SPI bridge + 16-slot RAM replay table with strict `DEV_SPI_FOCUSX26K` isolation in RazerConfig. Exposes exactly 2 verified Focus X 26K features (2-level Sensor FPS and Disable Rest) while blocking unverified PAW3950/PAW3399 registers (including `0D:48` Motion Sync).
 
-- **开了有什么用（ON）**: 刷入魔改解放固件：在原厂固件的厂商自定义 HID 命令 0B:86 上挂载安全白名单转发钩子，允许开源驱动实时读取和微调光学传感器底层寄存器，同时完整保留原厂无线/有线协议与雷云基础兼容。
-- **关了有什么用（OFF）**: 刷回官方回滚包（Stock Rollback）：彻底清除魔改补丁，恢复 100% 雷蛇官方原版二进制固件，版本号递增以绕过降级拦截，随时一键回退。
-- **专业术语说明**: 通过离线二进制差分与 Thumb/ARM 机器码注入，在 MCU 的 HID 报告分派路径中拦截 0B:86 私有子命令并路由至片上 SPI 传感器读写接口（带安全白名单与状态码校验）；配套回滚包仅保留原厂原始代码段并微调版本号以便官方刷写器直接覆盖还原。
-- **大白话说明**: 官方固件把传感器很多隐藏开关锁死了，不让软件改。刷入魔改固件相当于给鼠标开了一扇安全的后门，让我们自己的轻量纯 C 驱动能直接调底层开关；不想玩了直接双击回滚包，一分钟恢复成 100% 官方原厂。
-- **English Guide**: **Unlocked Livehook Firmware:** Injects a whitelisted 0B:86 HID-to-SPI bridge into the stock MCU firmware so lightweight open-source drivers can tune sensor registers directly without breaking stock USB/RF functions. **Stock Rollback:** Restores 100% unmodified official Razer firmware code cleanly.
+### 2.2 Focus X 26K 传感器扫描帧率 2 档 / Focus X 26K Sensor FPS Presets（`07:42` + `06:62`，共 2 档）
+- **全部可选档位**:
+  1. **Focus X 26K 高帧竞技档（`0x29 / 0x20`）**：锁定原厂 M0/M1 高帧扫描表，慢速微调与快速甩枪起手更紧致跟手，不轻易往省电低帧掉。
+  2. **Focus X 26K 标准省电档（`0x53 / 0x10`）**：原厂 M2/M3 标准省电扫描表，无线续航更长。
+- **大白话体感**: 这是炼狱蝰蛇 V3 极速版解锁后最核心的手感提升项——打 FPS 时切到 **高帧竞技档（0x29）**，彻底摆脱无线省电档的轻微发飘感；日常办公再切回 **标准省电档（0x53）** 省电。
+- **English**: Switches verified Focus X 26K stock mode-table registers (`07:42` + `06:62`) between **High-FPS (`0x29 / 0x20`)** and **Standard Power-Saving (`0x53 / 0x10`)**.
 
-### 2.2 硬件移动同步 / Motion Sync (USB/RF Sync)
-
-- **开了有什么用（ON）**: 开启 Motion Sync：传感器每次采样都对齐 USB/无线轮询节拍，微调和慢速跟枪的轨迹极其平滑均匀，消除采样与回报错位带来的微抖。
-- **关了有什么用（OFF）**: 关闭 Motion Sync：传感器按自身自由频率出数，主机来查就直接拿最新值，理论极限延迟可少约半个轮询周期（8000Hz 下仅约 0.06ms，1000Hz 下约 0.5ms）。
-- **专业术语说明**: 将光学传感器 SPI 帧采样周期与 USB SOF / 2.4GHz 射频发包时钟锁相，消除采样时钟与轮询时钟不同步导致的拍频抖动（Polling Interval Jitter），代价是引入不超过半个轮询周期的确定性相位等待延迟。
-- **大白话说明**: 开了以后传感器踩着电脑节奏交作业，跟枪丝滑不抖；关了就是不等节拍直接抢跑，极客测试延迟略低一点点，但在 2K/4K/8K 回报率下这个延迟差几乎感觉不到，追求稳健跟枪建议开。
-- **English Guide**: **ON:** Phase-locks sensor SPI sampling to USB/RF polling intervals, eliminating beat-frequency jitter for ultra-smooth tracking. **OFF:** Runs unsynchronized for ~0.5 poll period lower theoretical latency (0.5ms @ 1kHz, 0.06ms @ 8kHz) with slightly less uniform intervals.
-
-### 2.3 禁用传感器休眠 / Disable Sensor Rest Mode
-
-- **开了有什么用（ON）**: 开启禁用休眠：传感器永不进入 Rest1/Rest2/Rest3 低功耗降频态，架枪几秒不动再瞬间拉枪零唤醒延迟。
-- **关了有什么用（OFF）**: 关闭禁用休眠（原厂默认）：鼠标静止片刻后自动降频休眠，大幅延长无线续航，轻微移动即可唤醒。
-- **专业术语说明**: 置位光学传感器休眠禁止标志位（Focus X 26K 寄存器 0:0x40 bit7 对应 Run/Rest 休眠控制位），阻止内部状态机从 Run 态切入低帧率 Rest 态，彻底消除静止架点后的首帧唤醒延迟。
-- **大白话说明**: 打狙架点不动时，原厂鼠标过一会儿会让传感器打个盹，突然出人拉枪那一下会慢半拍。开了禁用休眠就是让传感器一直瞪大眼睛不睡觉，架枪秒拉最跟手；代价是无线掉电会明显变快。
-- **English Guide**: **ON:** Forces the sensor to stay in active Run mode (Focus X 26K reg 0:0x40 bit7), eliminating wake-up lag after holding an angle stationary. **OFF (Stock):** Allows automatic Rest1/2/3 sleep states for much longer wireless battery life.
+### 2.3 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
+- **开了有什么用（ON）**: 置位寄存器 `00:40` bit7，阻止传感器进入 Rest1/Rest2/Rest3 低功耗降频休眠态，架枪几秒不动再突然拉枪零唤醒延迟。
+- **关了有什么用（OFF）**: 原厂默认省电策略，静止片刻后自动降频休眠，大幅延长无线续航，轻微移动即可唤醒。
+- **大白话体感**: 打狙架点、卡死角时开启最稳，代价是无线掉电明显变快；日常使用建议关闭。
+- **English**: Sets `00:40` bit7 to prevent entering low-power Rest states, eliminating first-frame wake latency at the expense of wireless battery life.
 
 ## 3. 使用说明与安全回滚 / Usage & Safe Rollback Guide
 
