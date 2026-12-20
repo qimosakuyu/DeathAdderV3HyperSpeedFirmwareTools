@@ -6,6 +6,7 @@
 - **适用型号 / Supported Models**: Razer DeathAdder V3 HyperSpeed（炼狱蝰蛇 V3 极速版，USB 0x00C4 / 无线 0x00C5） / Razer DeathAdder V3 HyperSpeed (USB 0x00C4 / Wireless 0x00C5)
 - **光学传感器 / Optical Sensor**: Focus X 26K (0x7F Paged SPI)
 - **官方基线固件 / Stock Base Firmware**: v1.10.01_r1
+- **轮询率规格 / Polling Rate**: 1000Hz 原装接收器 / 选配 HyperPolling 8K 接收器最高 8000Hz（1000Hz stock receiver / up to 8000Hz with optional HyperPolling 8K receiver）
 - **配套仓库 / Companion Repo**: https://github.com/qimosakuyu/RazerConfig
 - **开源协议 / License**: 自定义非商用与实质二次开发协议（可自用/改 UI/优化底层，严禁商用与原样搬运换皮，详见 LICENSE） / Non-Commercial & Substantive Derivative License (see LICENSE)
 
