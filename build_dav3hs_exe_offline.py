@@ -37,6 +37,7 @@ UPGRADE_GATE_VER = "1.99.00"
 ROLLBACK_GATE_VER = "9.99.99"
 STOCK_VER = "1.10.01"
 OFFICIAL_FILENAME = "DeathAdderV3HyperSpeed_00C500C4_FirmwareUpdater_v1.10.01_r1.exe"
+EXPECTED_OFFICIAL_EXE_SHA256 = "7e5e59950241698264546ded5d682fb829daecaaba7d56a71de4260d002eca3c"
 
 
 def format_ihex_record(addr: int, kind: int, payload: bytes) -> str:
@@ -86,31 +87,32 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, base_va: int, dev2_new: by
     return bytes(res_mut), patched_lines
 
 
-def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, gate_ver: str) -> dict:
+def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, gate_ver: str, raw: bytes | None = None) -> dict:
     assert official_exe.is_file(), f"Missing {official_exe}"
     assert official_exe.resolve() != output_exe.resolve(), "Refusing to overwrite official EXE"
 
-    raw = official_exe.read_bytes()
+    if raw is None:
+        raw = official_exe.read_bytes()
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
-    old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
-    res_bytes = old_zip.read("DeviceUpdater.resources")
-    entries = parse_dotnet_resources(res_bytes)
+    with zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r") as old_zip:
+        res_bytes = old_zip.read("DeviceUpdater.resources")
+        entries = parse_dotnet_resources(res_bytes)
 
-    off_dev1 = decode_ihex(entries, "Dev1FWLine")
-    off_dev2 = decode_ihex(entries, "Dev2FWLine")
-    assert len(off_dev2) == SIZE
+        off_dev1 = decode_ihex(entries, "Dev1FWLine")
+        off_dev2 = decode_ihex(entries, "Dev2FWLine")
+        assert len(off_dev2) == SIZE
 
-    expected_dev2 = off_dev2 if dev2_target is None else dev2_target
-    new_res, patched_lines = patch_dotnet_resources_in_place(res_bytes, BASE, dev2_target, gate_ver)
+        expected_dev2 = off_dev2 if dev2_target is None else dev2_target
+        new_res, patched_lines = patch_dotnet_resources_in_place(res_bytes, BASE, dev2_target, gate_ver)
 
-    zbuf = io.BytesIO()
-    with zipfile.ZipFile(zbuf, "w") as nz:
-        for info in old_zip.infolist():
-            data = new_res if info.filename == "DeviceUpdater.resources" else old_zip.read(info.filename)
-            zi = zipfile.ZipInfo(filename=info.filename, date_time=info.date_time)
-            zi.compress_type = info.compress_type
-            zi.external_attr = info.external_attr
-            nz.writestr(zi, data, compress_type=info.compress_type)
+        zbuf = io.BytesIO()
+        with zipfile.ZipFile(zbuf, "w") as nz:
+            for info in old_zip.infolist():
+                data = new_res if info.filename == "DeviceUpdater.resources" else old_zip.read(info.filename)
+                zi = zipfile.ZipInfo(filename=info.filename, date_time=info.date_time)
+                zi.compress_type = info.compress_type
+                zi.external_attr = info.external_attr
+                nz.writestr(zi, data, compress_type=info.compress_type)
     zip_bytes = zbuf.getvalue()
 
     sfx_mut = bytearray(raw[:ZIP_START_OFFSET])
@@ -166,6 +168,8 @@ def main() -> None:
     out_dir = resolve_out_dir(HERE, args.out_dir)
 
     raw = official_exe.read_bytes()
+    actual_sha = hashlib.sha256(raw).hexdigest().lower()
+    assert actual_sha == EXPECTED_OFFICIAL_EXE_SHA256, f"Official EXE SHA-256 mismatch: {actual_sha}"
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
     old_zip = zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + orig_zip_len]), "r")
     entries = parse_dotnet_resources(old_zip.read("DeviceUpdater.resources"))
@@ -175,8 +179,8 @@ def main() -> None:
     unlock_out = out_dir / f"DeathAdderV3HyperSpeed_00C500C4_Unlock_v{UPGRADE_GATE_VER}.exe"
     rollback_out = out_dir / f"DeathAdderV3HyperSpeed_00C500C4_Rollback_v{STOCK_VER}.exe"
 
-    r_unlock = build_sfx(official_exe, unlock_out, patched_dev2, UPGRADE_GATE_VER)
-    r_roll = build_sfx(official_exe, rollback_out, None, ROLLBACK_GATE_VER)
+    r_unlock = build_sfx(official_exe, unlock_out, patched_dev2, UPGRADE_GATE_VER, raw=raw)
+    r_roll = build_sfx(official_exe, rollback_out, None, ROLLBACK_GATE_VER, raw=raw)
     print("UNLOCK  :", r_unlock)
     print("ROLLBACK:", r_roll)
     print("DAV3HS_EXES_VERIFIED_OK")

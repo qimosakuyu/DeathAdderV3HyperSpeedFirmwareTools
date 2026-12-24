@@ -10,7 +10,7 @@
 
 #define PERSIST_RAM_BASE ((volatile uint32_t *)0x2003F000u)
 #define PERSIST_MAGIC1   0x44334853u /* "D3HS" */
-#define PERSIST_MAGIC2   0xB9CCB7ACu /* ~PERSIST_MAGIC1 */
+#define PERSIST_MAGIC2   0xB9CCB7ACu /* paired persist magic2 (consistent across hook/replay/test) */
 #define PERSIST_MAX      16u
 
 typedef void (*spi_write_fn)(uint32_t reg, uint32_t val);

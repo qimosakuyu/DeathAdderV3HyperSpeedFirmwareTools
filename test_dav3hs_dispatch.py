@@ -454,7 +454,21 @@ def main() -> None:
         r, lg, _, _, called = run_dispatch(patched, make_pkt(0x0B, cid, bytes([0, 0, 0, 0])))
         assert called and r[0] == 2 and lg == []
     print("PASS Case 10: 5 stock 0x0B commands pass through cleanly to 0x000212C5")
-    print("PASS ALL STAGE 10 DAV3HS DISPATCH (11/11): 100% green (offline Unicorn simulation only, no real hardware)")
+
+    # Case 11: op=0x1F auth fingerprint (valid 17B + short <17 reject + zero plaintext in thumb)
+    r1f, lg1f, _, _, c1f = run_dispatch(patched, make_pkt(0x0B, 0x86, bytes([0x1F]) + bytes(16)))
+    assert not c1f and r1f[0] == 2 and r1f[8] == 0xAA and lg1f == []
+    fp = bytes(r1f[9:25])
+    assert fp[:4] == b"SY\x01E" and fp[4:14] == bytes(b ^ 0x5A for b in bytes([0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F]))
+    x = 0xA5
+    for b in fp[:14]:
+        x ^= b
+    assert fp[14] == x and fp[15] == (sum(fp[:14]) & 0xFF)
+    r1fs, lg1fs, _, _, _ = run_dispatch(patched, make_pkt(0x0B, 0x86, bytes([0x1F]) + bytes(15), data_size=16))
+    assert r1fs[0] == 5 and lg1fs == []
+    assert bytes(b ^ 0x5A for b in bytes([0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F])) not in hook_code
+    print("PASS Case 11: 0B:86 op=0x1F auth fingerprint valid 17B + short<17 reject + zero plaintext")
+    print("PASS ALL STAGE 10 DAV3HS DISPATCH (12/12): 100% green (offline Unicorn simulation only, no real hardware)")
 
 
 if __name__ == "__main__":
