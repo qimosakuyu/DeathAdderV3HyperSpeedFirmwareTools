@@ -110,12 +110,12 @@ void overlay(void) {
         if (bank != 0u) {
             STOCK_SPI_WRITE(0x7Fu, 0u);
         }
-        ram[0] = PERSIST_MAGIC1;
-        ram[1] = PERSIST_MAGIC2;
         ram[3u + slot] = key | (uint32_t)val;
         if (slot == cnt) {
             ram[2] = cnt + 1u;
         }
+        ram[0] = PERSIST_MAGIC1;
+        ram[1] = PERSIST_MAGIC2;
         pkt[8] = 0xAAu;
         pkt[9] = bank;
         pkt[10] = reg;
