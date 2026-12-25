@@ -26,8 +26,9 @@ typedef void (*spi_write_fn)(uint32_t reg, uint32_t val);
 #define STOCK_SPI_READ   ((spi_read_fn)0x000233E1u)
 #define STOCK_SPI_WRITE  ((spi_write_fn)0x00023449u)
 
-static uint32_t persist_valid(volatile uint32_t *ram) {
-    return (ram[0] == PERSIST_MAGIC1 && ram[1] == PERSIST_MAGIC2 && ram[2] <= PERSIST_MAX);
+static uint32_t persist_cnt(volatile uint32_t *ram) {
+    uint32_t c = ram[2];
+    return (ram[0] == PERSIST_MAGIC1 && ram[1] == PERSIST_MAGIC2 && c <= PERSIST_MAX) ? c : 0u;
 }
 
 void overlay(void) {
@@ -41,7 +42,7 @@ void overlay(void) {
     uint8_t op   = pkt[8];
     if (op == 0x1Fu && pkt[5] >= 17u) {
         const uint8_t *t;
-        __asm__("mov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x1F,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xAB,0x10" : "=l"(t));
+        __asm__ volatile(".align 2\n\tmov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x1F,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xAB,0x10" : "=l"(t));
         pkt[8] = 0xAAu;
         for (uint32_t i = 0u; i < 16u; ++i) pkt[9u + i] = (uint8_t)(t[i] ^ 0x5Au);
         return;
@@ -58,9 +59,10 @@ void overlay(void) {
     volatile uint32_t *ram = PERSIST_RAM_BASE;
 
     if (op == 3u) {
+        ram[2] = 0u;
+        __asm__ volatile("" ::: "memory");
         ram[0] = PERSIST_MAGIC1;
         ram[1] = PERSIST_MAGIC2;
-        ram[2] = 0u;
         pkt[8] = 0xAAu;
         pkt[9] = 0u;
         pkt[10] = 0u;
@@ -69,7 +71,7 @@ void overlay(void) {
     }
 
     if (op == 4u) {
-        uint32_t cnt = persist_valid(ram) ? ram[2] : 0u;
+        uint32_t cnt = persist_cnt(ram);
         pkt[8] = 0xAAu;
         pkt[9] = 0u;
         pkt[10] = 0u;
@@ -90,7 +92,7 @@ void overlay(void) {
 
     if (op == 1u) {
         uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
-        uint32_t cnt = persist_valid(ram) ? ram[2] : 0u;
+        uint32_t cnt = persist_cnt(ram);
         uint32_t slot = cnt;
         for (uint32_t i = 0u; i < cnt; i++) {
             if ((ram[3u + i] & 0xFFFF00u) == key) {
@@ -114,6 +116,7 @@ void overlay(void) {
         if (slot == cnt) {
             ram[2] = cnt + 1u;
         }
+        __asm__ volatile("" ::: "memory");
         ram[0] = PERSIST_MAGIC1;
         ram[1] = PERSIST_MAGIC2;
         pkt[8] = 0xAAu;
