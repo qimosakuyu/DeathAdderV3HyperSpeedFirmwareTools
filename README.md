@@ -28,10 +28,10 @@
 ## 离线复现与校验（3 步本地合成） / 3-Step Offline Build
 
 - **前置环境**：Windows + Python 3.10+。
-- **步骤 1（自备官方原版）**：前往[雷蛇官方支持页](https://mysupport.razer.com)搜索并下载 `DeathAdder V3 HyperSpeed` 官方原版升级器 `v1.10.00_r1`。
+- **步骤 1（自备官方原版）**：前往[雷蛇官方支持页](https://mysupport.razer.com)搜索并下载 `DeathAdder V3 HyperSpeed` 官方原版升级器 `v1.10.01_r1`。
 - **步骤 2（本地合成解锁包与回滚包）**：
 ```powershell
-python build_dav3hs_exe_offline.py --official ".\DeathAdderV3HyperSpeed_00C500C4_FirmwareUpdater_v1.10.00_r1.exe" --out-dir ".\out"
+python build_dav3hs_exe_offline.py --official ".\DeathAdderV3HyperSpeed_00C500C4_FirmwareUpdater_v1.10.01_r1.exe" --out-dir ".\out"
 # （可选）运行离线 Unicorn 仿真测试（需先 pip install unicorn）：
 python test_dav3hs_dispatch.py
 ```

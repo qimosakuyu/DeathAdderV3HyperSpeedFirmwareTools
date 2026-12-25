@@ -83,7 +83,7 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, base_va: int, dev2_new: by
             if base_va <= va < base_va + len(dev2_new):
                 new_payload = dev2_new[va - base_va : va - base_va + n]
                 if new_payload != payload:
-                    new_line = format_ihex_record(addr, 0, new_payload)
+                    new_line = format_ihex_record(addr, 0, new_payload) + line[len(line.rstrip("\r\n")):]
                     assert len(new_line) == ent["str_len"], "HEX line len mismatch"
                     res_mut[ent["str_offset"] : ent["str_offset"] + ent["str_len"]] = new_line.encode("ascii")
                     patched_lines += 1
