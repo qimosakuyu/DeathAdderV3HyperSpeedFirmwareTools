@@ -79,7 +79,7 @@ void overlay(void) {
         return;
     }
 
-    if (bank > 0x18u || reg >= 0x7Fu) {
+    if (bank > 0x18u || reg >= 0x7Fu || (op == 2u && val != 0u)) {
         pkt[0] = 5u;
         return;
     }
@@ -109,8 +109,14 @@ void overlay(void) {
             STOCK_SPI_WRITE(0x7Fu, bank);
         }
         STOCK_SPI_WRITE(reg, val);
+        uint8_t got = (uint8_t)STOCK_SPI_READ(reg);
         if (bank != 0u) {
             STOCK_SPI_WRITE(0x7Fu, 0u);
+        }
+        if (got != val) {
+            pkt[0] = 3u;
+            pkt[8] = 0xDDu;
+            return;
         }
         ram[3u + slot] = key | (uint32_t)val;
         if (slot == cnt) {
