@@ -3,14 +3,14 @@
   "stock_base": "v1.10.01_r1",
   "sensor": "Focus X 26K (0x7F 分页 SPI)",
   "verification": "Unicorn 12/12 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
-  "files": {
-    "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe": {
-      "size_bytes": 4487509,
-      "sha256": "7d74ba3e43bcc55d9ae269e7bac9aa09e75254e6d9f63e5130b7d93e6925fa1d"
-    },
-    "DeathAdderV3HyperSpeed_00C500C4_Rollback_v1.10.01.exe": {
-      "size_bytes": 4487291,
-      "sha256": "c417eb0fd89dc331acfa3a94b989c3f3f1211a37b8f318499254a6ef2fd3842c"
-    }
-  }
+  "artifacts": [
+    "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe",
+    "DeathAdderV3HyperSpeed_00C500C4_Rollback_v1.10.01.exe"
+  ],
+  "stock_input": {
+    "filename": "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe",
+    "sha256": "7d74ba3e43bcc55d9ae269e7bac9aa09e75254e6d9f63e5130b7d93e6925fa1d",
+    "distributed": false
+  },
+  "physical_flash_verified": false
 }
