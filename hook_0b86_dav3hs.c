@@ -40,7 +40,7 @@ void overlay(void) {
 
     uint8_t data_size = pkt[5];
     uint8_t op   = pkt[8];
-    if (op == 0x1Fu && pkt[5] >= 17u) {
+    if (op == 0x1Fu && pkt[5] == 17u) {
         const uint8_t *t;
         __asm__ volatile(".align 2\n\tmov %0, pc\n\t.short 0xE007\n\t.byte 0x09,0x03,0x5B,0x1F,0x2B,0x33,0x37,0x35,0x29,0x3B,0x31,0x2F,0x23,0x2F,0xAB,0x10" : "=l"(t));
         pkt[8] = 0xAAu;
@@ -60,7 +60,7 @@ void overlay(void) {
 
     if (op == 3u) {
         ram[2] = 0u;
-        __asm__ volatile("" ::: "memory");
+        __asm__ volatile("dmb" ::: "memory");
         ram[0] = PERSIST_MAGIC1;
         ram[1] = PERSIST_MAGIC2;
         pkt[8] = 0xAAu;
@@ -79,7 +79,7 @@ void overlay(void) {
         return;
     }
 
-    if (bank > 0x18u || reg >= 0x7Fu || (op == 2u && val != 0u)) {
+    if (bank > 0x18u || reg >= 0x7Fu) {
         pkt[0] = 5u;
         return;
     }
@@ -122,7 +122,7 @@ void overlay(void) {
         if (slot == cnt) {
             ram[2] = cnt + 1u;
         }
-        __asm__ volatile("" ::: "memory");
+        __asm__ volatile("dmb" ::: "memory");
         ram[0] = PERSIST_MAGIC1;
         ram[1] = PERSIST_MAGIC2;
         pkt[8] = 0xAAu;

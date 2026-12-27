@@ -36,6 +36,9 @@ void post_mode_tail(uint32_t tail_reg, uint32_t tail_val) {
         uint8_t val  = (uint8_t)(entry & 0xFFu);
 
         if (bank > 0x18u || reg >= 0x7Fu) {
+            if (bank) {
+                STOCK_SPI_WRITE(0x7Fu, 0u);
+            }
             continue;
         }
         if (bank != 0u) {

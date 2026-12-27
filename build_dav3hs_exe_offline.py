@@ -133,6 +133,8 @@ def build_sfx(official_exe: Path, output_exe: Path, dev2_target: bytes | None, g
     csum_off = pe_off + 24 + 64
     struct.pack_into("<I", final_exe, csum_off, calc_pe_checksum(final_exe))
 
+    if os.path.lexists(output_exe):
+        raise RuntimeError(f"Refusing to overwrite existing output path (file or symlink): {output_exe}")
     tmp_out = output_exe.with_name(f".{output_exe.name}.{os.getpid()}.tmp")
     try:
         tmp_out.write_bytes(final_exe)

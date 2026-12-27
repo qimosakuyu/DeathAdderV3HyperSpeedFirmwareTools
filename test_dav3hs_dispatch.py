@@ -365,6 +365,7 @@ def main() -> None:
         ZIG_EXE = Path(args.zig)
     stock = load_dev2()
     patched, windows, hook_code, replay_code = build_patched_image(stock)
+    assert hook_code.count(b"\xbf\xf3\x5f\x8f") >= 2, "Expected >= 2 Thumb-2 DMB SY barriers in hook_0b86_dav3hs.thumb"
     print(f"COMPILED hook_0b86_dav3hs.c (-Oz): {len(hook_code)}/{windows[0]['spare']} B @ 0x{windows[0]['cave']:X} sha256={hashlib.sha256(hook_code).hexdigest()}")
     print(f"COMPILED replay_dav3hs.c (-Oz): {len(replay_code)}/{windows[1]['spare']} B @ 0x{windows[1]['cave']:X} sha256={hashlib.sha256(replay_code).hexdigest()}")
 
@@ -420,6 +421,25 @@ def main() -> None:
     assert rq2[11] == 0
     print("PASS Case 6: 0B:86 op=4 QUERY (1->0) & op=3 CLEAR (status=2, 0xAA, 0 SPI TX)")
 
+    # Case 7a: replay invalid slot restores Bank 0 before continue
+    ram_inv = bytearray(128)
+    struct.pack_into("<III", ram_inv, 0, MAGIC1, MAGIC2, 2)
+    struct.pack_into("<I", ram_inv, 12, (0x19 << 16) | (0x10 << 8) | 0x11)
+    struct.pack_into("<I", ram_inv, 16, (0x05 << 16) | (0x42 << 8) | 0x55)
+    _, s_inv = trace_fn_unicorn(patched, MODE_TABLES[1][0], persist_bytes=bytes(ram_inv))
+    assert (0x05, 0x42) in s_inv and s_inv[(0x05, 0x42)] == 0x55
+    assert (0x00, 0x7F) not in s_inv
+    # Case 7b: op=2 READ with val!=0 is accepted
+    r_val, lg_val, _, _, _ = run_dispatch(patched, make_pkt(0x0B, 0x86, bytes([2, 5, 0x42, 0x99])), sensor_init={(5, 0x42): 0x6A})
+    assert r_val[0] == 2 and r_val[8:12] == bytes([0xAA, 5, 0x42, 0x6A]) and lg_val == [(0x7F, 5), (0x7F, 0)]
+    # Case 7c: op=0x1F exact 17-byte length only
+    r_1f_exact, lg_1f_exact, _, _, _ = run_dispatch(patched, make_pkt(0x0B, 0x86, bytes([0x1F]) + bytes(16)))
+    assert r_1f_exact[0] == 2 and r_1f_exact[8] == 0xAA and lg_1f_exact == []
+    r_1f_long, lg_1f_long, _, _, _ = run_dispatch(patched, make_pkt(0x0B, 0x86, bytes([0x1F]) + bytes(17), data_size=18))
+    assert r_1f_long[0] == 5 and lg_1f_long == []
+    # Case 7d: decode_ihex empty mem returns b"" and fills NOR holes with 0xFF
+    assert decode_ihex({}, "Dev2FWLine") == b""
+    assert decode_ihex({"Dev2FWLine0": {"val": ":0100000011EE"}, "Dev2FWLine1": {"val": ":0100030022DA"}, "Dev2FWLine2": {"val": ":00000001FF"}}, "Dev2FWLine") == b"\x11\xFF\xFF\x22"
     # Case 7: All 4 modes replay persisted entries
     entries = [(0x05, 0x61, 0x22), (0x00, 0x40, 0x80), (0x07, 0x42, 0x99)]
     ram_m = bytearray(128)
