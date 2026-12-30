@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "model": "DeathAdderV3HyperSpeed",
+  "snapshot": "2026-12-30",
+  "physical_flash_verified": false,
+  "distributed_binaries": false,
+  "files": [
+    {
+      "name": "DeathAdderV3HyperSpeed_00C500C4_Rollback_v1.10.01.exe",
+      "bytes": 4487291,
+      "sha256": "c417eb0fd89dc331acfa3a94b989c3f3f1211a37b8f318499254a6ef2fd3842c",
+      "evidence": "reference-match"
+    },
+    {
+      "name": "DeathAdderV3HyperSpeed_00C500C4_Unlock_MaxRF8dBm_v1.99.00.exe",
+      "bytes": 4487517,
+      "sha256": "7d3ed11b8d94bb798d21e07c8f31c43b9af41a341aa7892d43d4480dfd493c7a",
+      "evidence": "double-build"
+    },
+    {
+      "name": "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe",
+      "bytes": 4487516,
+      "sha256": "18946eb646f787496436eb6dbcf8187b2bdebedb60227a6b77617691f4480fb8",
+      "evidence": "double-build"
+    }
+  ],
+  "builder": "build_dav3hs_exe_offline.py",
+  "builder_sha256": "128d6f756633625a32e3331413ee492a794368bacb25c9f3cfea7abafc09a9e8",
+  "stock_input": {
+    "name": "DeathAdderV3HyperSpeed_00C500C4_FirmwareUpdater_v1.10.01_r1.exe",
+    "sha256": "7e5e59950241698264546ded5d682fb829daecaaba7d56a71de4260d002eca3c"
+  },
+  "builder_line_endings": "LF"
+}

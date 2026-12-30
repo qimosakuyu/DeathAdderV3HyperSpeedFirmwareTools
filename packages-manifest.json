@@ -4,7 +4,7 @@
     "wired": "00C4",
     "wireless": "00C5"
   },
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-30",
   "distributed_binaries": false,
   "physical_flash_verified": false,
   "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
@@ -19,10 +19,11 @@
       "role": "unlock",
       "name": "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe",
       "version": "v1.99.00",
-      "bytes": 4487509,
-      "sha256": "7d74ba3e43bcc55d9ae269e7bac9aa09e75254e6d9f63e5130b7d93e6925fa1d",
+      "bytes": 4487516,
+      "sha256": "18946eb646f787496436eb6dbcf8187b2bdebedb60227a6b77617691f4480fb8",
       "physical_flash_verified": false,
-      "notes": "Local unlocked candidate package for Focus X 26K (570B hook_0b86_dav3hs + 122B replay_dav3hs, 16-slot RAM mode-tail replay + op=1 SPI readback verify; not distributed in this repository)."
+      "notes": "Local unlocked candidate package for Focus X 26K (570B hook_0b86_dav3hs + 122B replay_dav3hs, 16-slot RAM mode-tail replay + op=1 SPI readback verify; not distributed in this repository).",
+      "evidence": "double-build"
     },
     {
       "role": "rollback",
@@ -31,7 +32,18 @@
       "bytes": 4487291,
       "sha256": "c417eb0fd89dc331acfa3a94b989c3f3f1211a37b8f318499254a6ef2fd3842c",
       "physical_flash_verified": false,
-      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository)."
+      "notes": "Local official-stock rollback package (unmodified Dev1/Dev2 firmware, gate DevFWVer2=9.99.99; not distributed in this repository).",
+      "evidence": "reference-match"
+    },
+    {
+      "name": "DeathAdderV3HyperSpeed_00C500C4_Unlock_MaxRF8dBm_v1.99.00.exe",
+      "role": "unlock",
+      "version": "v1.99.00",
+      "physical_flash_verified": false,
+      "notes": "Offline variant, not redistributed. No hardware validation.",
+      "bytes": 4487517,
+      "sha256": "7d3ed11b8d94bb798d21e07c8f31c43b9af41a341aa7892d43d4480dfd493c7a",
+      "evidence": "double-build"
     }
   ]
 }

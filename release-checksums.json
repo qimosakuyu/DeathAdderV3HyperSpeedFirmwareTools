@@ -2,15 +2,36 @@
   "model": "炼狱蝰蛇 V3 极速版 (00C5/00C4)",
   "stock_base": "v1.10.01_r1",
   "sensor": "Focus X 26K (0x7F 分页 SPI)",
-  "verification": "Unicorn 12/12 PASS + SFX PE/ZIP/Dev1/Dev2 readback PASS (offline only, physical_confirmation=false)",
+  "verification": "See OFFLINE.md for evidence by file. Offline only.",
   "artifacts": [
     "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe",
-    "DeathAdderV3HyperSpeed_00C500C4_Rollback_v1.10.01.exe"
+    "DeathAdderV3HyperSpeed_00C500C4_Rollback_v1.10.01.exe",
+    "DeathAdderV3HyperSpeed_00C500C4_Unlock_MaxRF8dBm_v1.99.00.exe"
   ],
   "stock_input": {
-    "filename": "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe",
-    "sha256": "7d74ba3e43bcc55d9ae269e7bac9aa09e75254e6d9f63e5130b7d93e6925fa1d",
+    "filename": "DeathAdderV3HyperSpeed_00C500C4_FirmwareUpdater_v1.10.01_r1.exe",
+    "sha256": "7e5e59950241698264546ded5d682fb829daecaaba7d56a71de4260d002eca3c",
     "distributed": false
   },
-  "physical_flash_verified": false
+  "physical_flash_verified": false,
+  "offline_bundle": [
+    {
+      "name": "DeathAdderV3HyperSpeed_00C500C4_Rollback_v1.10.01.exe",
+      "bytes": 4487291,
+      "sha256": "c417eb0fd89dc331acfa3a94b989c3f3f1211a37b8f318499254a6ef2fd3842c",
+      "evidence": "reference-match"
+    },
+    {
+      "name": "DeathAdderV3HyperSpeed_00C500C4_Unlock_MaxRF8dBm_v1.99.00.exe",
+      "bytes": 4487517,
+      "sha256": "7d3ed11b8d94bb798d21e07c8f31c43b9af41a341aa7892d43d4480dfd493c7a",
+      "evidence": "double-build"
+    },
+    {
+      "name": "DeathAdderV3HyperSpeed_00C500C4_Unlock_v1.99.00.exe",
+      "bytes": 4487516,
+      "sha256": "18946eb646f787496436eb6dbcf8187b2bdebedb60227a6b77617691f4480fb8",
+      "evidence": "double-build"
+    }
+  ]
 }
