@@ -27,10 +27,10 @@
 
 ### 2.2 Focus X 26K 传感器扫描帧率 2 档 / Focus X 26K Sensor FPS Presets（`07:42` + `06:62`，共 2 档）
 - **全部可选档位**:
-  1. **Focus X 26K 高帧竞技档（`0x29 / 0x20`）**：锁定原厂 M0/M1 高帧扫描表，慢速微调与快速甩枪起手更紧致跟手，不轻易往省电低帧掉。
+  1. **Focus X 26K 高帧模式表候选（`0x29 / 0x20`）**：源码映射至 M0/M1 候选值；实际采集帧率、动态变频、延迟与功耗均未实测。
   2. **Focus X 26K 标准省电档（`0x53 / 0x10`）**：原厂 M2/M3 标准省电扫描表，无线续航更长。
-- **大白话体感**: 这是炼狱蝰蛇 V3 极速版解锁后最核心的手感提升项——打 FPS 时切到 **高帧竞技档（0x29）**，彻底摆脱无线省电档的轻微发飘感；日常办公再切回 **标准省电档（0x53）** 省电。
-- **English**: Switches verified Focus X 26K stock mode-table registers (`07:42` + `06:62`) between **High-FPS (`0x29 / 0x20`)** and **Standard Power-Saving (`0x53 / 0x10`)**.
+- **大白话体感**: 两组值代表源码中的高帧/标准模式表候选；是否被实体设备接受、是否改变轨迹或续航均未测量，不作竞技效果承诺。
+- **English**: Source maps candidate Focus X 26K mode-table values (`07:42` + `06:62`) for High-FPS and Standard modes. Hardware acceptance, capture rate, tracking, and battery effects are **NOT VERIFIED**.
 
 ### 2.3 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
 - **开了有什么用（ON）**: 置位寄存器 `00:40` bit7，阻止传感器进入 Rest1/Rest2/Rest3 低功耗降频休眠态，架枪几秒不动再突然拉枪零唤醒延迟。
