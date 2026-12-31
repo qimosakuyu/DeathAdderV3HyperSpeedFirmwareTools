@@ -20,23 +20,23 @@
 
 
 ### 2.1 本仓库实际固件能力与 Focus X 26K 安全隔离（炼狱蝰蛇 V3 极速版 · 00C4/00C5 · Focus X 26K · v1.10.01_r1）
-- **实际能力**: 通过 `0B:86` 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换自动重放，配合 RazerConfig 的 `DEV_SPI_FOCUSX26K` 安全白名单，精确开放 Focus X 26K（PAW3395 系）原生验证过的 **2 项底层传感器高级功能**：**Focus X 26K 传感器扫描帧率 2 档**（`07:42` + `06:62`）与**禁用传感器休眠**（`00:40` bit7）。
+- **源码候选能力**：离线源码包含 `0B:86` SPI 命令路径、最多 16 槽 RAM 重放结构及 Focus X 26K 寄存器候选；设备是否接受命令、模式切换是否重放、帧率与休眠功能是否生效均未完成真机验证。
 - **重要边界说明（为什么没有 Motion Sync 和直线修正）**: Focus X 26K 与 PAW3950/PAW3399 寄存器映射不同，RazerConfig 通过 `DEV_SPI_FOCUSX26K` **主动屏蔽**了未验证的 `0D:48`（Motion Sync）、`00:56`（直线修正）、`0C:4D`（落地响应）、`06:6B`（静止死区）、`0D:4F`（高 DPI 平滑）与 `05:44`（动态降频），防止误写导致传感器异常。
-- **大白话解释（断电边界）**: 改好的设置缓存在鼠标内存（RAM，最多 16 槽）里，切换 DPI 和回报率都不会掉；但无线鼠标彻底关电源开关或没电重启后会恢复原厂默认，重开 RazerConfig 点一下配置档即可一键写回。
-- **English**: Adds a `0B:86` live SPI bridge + 16-slot RAM replay table with strict `DEV_SPI_FOCUSX26K` isolation in RazerConfig. Exposes exactly 2 verified Focus X 26K features (2-level Sensor FPS and Disable Rest) while blocking unverified PAW3950/PAW3399 registers (including `0D:48` Motion Sync).
+- **源码候选（RAM 重放）**：源码包含最多 16 个参数槽位及模式切换后的重放路径；DPI/回报率切换是否保留、设备是否接受重放以及断电后的状态均未完成真机验证。
+- **English**: Source contains a candidate `0B:86` SPI path and 16-slot RAM replay design with `DEV_SPI_FOCUSX26K` isolation. Hardware acceptance, runtime replay, and the two Focus X 26K feature effects are **NOT VERIFIED**.
 
 ### 2.2 Focus X 26K 传感器扫描帧率 2 档 / Focus X 26K Sensor FPS Presets（`07:42` + `06:62`，共 2 档）
 - **全部可选档位**:
   1. **Focus X 26K 高帧模式表候选（`0x29 / 0x20`）**：源码映射至 M0/M1 候选值；实际采集帧率、动态变频、延迟与功耗均未实测。
-  2. **Focus X 26K 标准省电档（`0x53 / 0x10`）**：原厂 M2/M3 标准省电扫描表，无线续航更长。
+  2. **Focus X 26K 标准模式表候选（`0x53 / 0x10`）**：源码映射 M2/M3 候选值；设备是否接受、实际扫描率与无线续航变化均未验证。
 - **大白话体感**: 两组值代表源码中的高帧/标准模式表候选；是否被实体设备接受、是否改变轨迹或续航均未测量，不作竞技效果承诺。
 - **English**: Source maps candidate Focus X 26K mode-table values (`07:42` + `06:62`) for High-FPS and Standard modes. Hardware acceptance, capture rate, tracking, and battery effects are **NOT VERIFIED**.
 
 ### 2.3 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
-- **开了有什么用（ON）**: 置位寄存器 `00:40` bit7，阻止传感器进入 Rest1/Rest2/Rest3 低功耗降频休眠态，架枪几秒不动再突然拉枪零唤醒延迟。
-- **关了有什么用（OFF）**: 原厂默认省电策略，静止片刻后自动降频休眠，大幅延长无线续航，轻微移动即可唤醒。
-- **大白话体感**: 打狙架点、卡死角时开启最稳，代价是无线掉电明显变快；日常使用建议关闭。
-- **English**: Sets `00:40` bit7 to prevent entering low-power Rest states, eliminating first-frame wake latency at the expense of wireless battery life.
+- **开了有什么用（ON）**: 源码请求设置 Focus X 26K `00:40` bit7；设备是否接受、Rest 状态变化及首帧唤醒延迟均未实测。
+- **关了有什么用（OFF）**: 源码选择原厂默认值候选；实际休眠条件、唤醒行为与无线续航变化均未验证。
+- **大白话体感**: 该选项旨在请求改变传感器 Run/Rest 状态；首帧唤醒延迟与无线功耗变化均未测量，不作场景推荐。
+- **English**: Requests a change to `00:40` bit7. Device acceptance, Rest-state transitions, first-frame wake latency, and battery impact are **NOT VERIFIED**.
 
 ## 3. 离线构建与验证边界 / Offline Build & Validation Boundary
 
